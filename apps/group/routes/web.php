@@ -494,6 +494,8 @@ Route::post('/enquire', function (Request $request) {
     $nrapaBypass = $request->input('source') === 'nrapa_endorsement'
         && $request->input('otp') === 'nrapa-verified';
 
+    $turnstileSiteKey = (string) Setting::get('turnstile_site_key', '');
+
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'email' => 'required|email|max:255',
@@ -507,9 +509,10 @@ Route::post('/enquire', function (Request $request) {
         'message' => 'nullable|string|max:2000',
         'source' => 'nullable|string|max:100',
         'otp' => $nrapaBypass ? 'required|string' : 'required|string|size:6',
-        'cf-turnstile-response' => 'nullable|string',
+        'cf-turnstile-response' => $turnstileSiteKey !== '' ? 'required|string' : 'nullable|string',
     ], [
         'saps_station.required_if' => 'Please enter your local SAPS station so we can advise the correct renewal process and pricing.',
+        'cf-turnstile-response.required' => 'Bot verification failed. Please try again.',
     ]);
 
     // Defensive: drop any submitted keys not in the current registry so a
@@ -532,25 +535,37 @@ Route::post('/enquire', function (Request $request) {
         $validated['saps_station'] = trim((string) ($validated['saps_station'] ?? '')) ?: null;
     }
 
+    if ($turnstileSiteKey !== '') {
+        $turnstileSecret = (string) Setting::get('turnstile_secret_key', '');
+        if ($turnstileSecret === '') {
+            Log::error('Turnstile site key is set but turnstile_secret_key is empty');
+
+            return back()->withInput()->withErrors(['turnstile' => 'Bot verification failed. Please try again.']);
+        }
+
+        try {
+            $turnstileResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                'secret' => $turnstileSecret,
+                'response' => $validated['cf-turnstile-response'],
+                'remoteip' => $request->ip(),
+            ]);
+        } catch (Throwable $e) {
+            Log::warning('Turnstile siteverify request failed', ['error' => $e->getMessage()]);
+
+            return back()->withInput()->withErrors(['turnstile' => 'Bot verification failed. Please try again.']);
+        }
+
+        if (! $turnstileResponse->json('success')) {
+            return back()->withInput()->withErrors(['turnstile' => 'Bot verification failed. Please try again.']);
+        }
+    }
+
     if (! $nrapaBypass) {
         $email = strtolower(trim($validated['email']));
         $cachedCode = Cache::get("otp:{$email}");
 
         if (! $cachedCode || $cachedCode !== $validated['otp']) {
             return back()->withInput()->withErrors(['otp' => 'Invalid or expired verification code.']);
-        }
-    }
-
-    $turnstileSecret = Setting::get('turnstile_secret_key', '');
-    if ($turnstileSecret) {
-        $turnstileResponse = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-            'secret' => $turnstileSecret,
-            'response' => $validated['cf-turnstile-response'],
-            'remoteip' => $request->ip(),
-        ]);
-
-        if (! $turnstileResponse->json('success')) {
-            return back()->withInput()->withErrors(['turnstile' => 'Bot verification failed. Please try again.']);
         }
     }
 
