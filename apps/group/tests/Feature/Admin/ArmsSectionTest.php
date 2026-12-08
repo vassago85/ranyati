@@ -201,7 +201,13 @@ class ArmsSectionTest extends TestCase
             ->assertSee('Sold')
             ->assertSee('Livegun')
             ->assertDontSee('Enquire about this firearm')
-            ->assertDontSee('Share on WhatsApp');
+            ->assertDontSee('Ask about this firearm on WhatsApp')
+            ->assertDontSee('wa.me/27673376674', false);
+
+        $this->get($this->armsUrl('/listings/'.$similar->slug))
+            ->assertOk()
+            ->assertSee('wa.me/27673376674', false)
+            ->assertSee(rawurlencode('Livegun Two .308'), false);
 
         $this->get($this->armsUrl('/listings/'.$archived->slug))
             ->assertOk()

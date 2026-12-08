@@ -509,5 +509,7 @@
         </div>
     </footer>
 
+    @include('partials.whatsapp-enquire', ['topic' => 'firearm motivations'])
+
 </body>
 </html>

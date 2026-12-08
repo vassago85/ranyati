@@ -303,5 +303,9 @@
         </div>
     </footer>
 
+    @if (trim($__env->yieldContent('site_name')) === 'Ranyati Motivations')
+        @include('partials.whatsapp-enquire', ['topic' => 'firearm motivations'])
+    @endif
+
 </body>
 </html>

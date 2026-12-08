@@ -748,5 +748,7 @@
             });
         });
     </script>
+
+    @include('partials.whatsapp-enquire', ['topic' => 'firearm motivations'])
 </body>
 </html>

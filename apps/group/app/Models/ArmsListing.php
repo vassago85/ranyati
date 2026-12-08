@@ -162,6 +162,16 @@ class ArmsListing extends Model
         return trim($this->make.' '.($this->model ?? ''));
     }
 
+    public function whatsappEnquireUrl(): string
+    {
+        $subject = trim($this->displayName().' '.($this->calibre ?? ''));
+        if ($this->stock_number) {
+            $subject .= ' ('.$this->stock_number.')';
+        }
+
+        return 'https://wa.me/27673376674?text='.rawurlencode("Hi, I'd like more info about the {$subject}.");
+    }
+
     public function typeLabel(): ?string
     {
         return self::TYPES[$this->type] ?? null;
