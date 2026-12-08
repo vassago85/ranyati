@@ -223,6 +223,11 @@
 </head>
 <body class="min-h-screen antialiased page-bg">
 
+    @include('partials.holiday-notice', [
+        'noticeKey' => 'ranyati-arms-holiday-notice-2026',
+        'message' => 'During the festive season (18 December – 4 January) responses may take longer than normal. You\'re welcome to enquire on any firearm — we\'ll get back to you as soon as we can.',
+    ])
+
     {{-- Header --}}
     <header class="border-b border-white/5">
         <div class="mx-auto max-w-6xl px-6 lg:px-8 py-5 flex items-center justify-between">

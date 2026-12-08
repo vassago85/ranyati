@@ -452,6 +452,11 @@
 </head>
 <body class="min-h-screen antialiased text-white" x-data="armsApp()">
 
+    @include('partials.holiday-notice', [
+        'noticeKey' => 'ranyati-arms-holiday-notice-2026',
+        'message' => 'During the festive season (18 December – 4 January) responses may take longer than normal. You\'re welcome to enquire on any firearm — we\'ll get back to you as soon as we can.',
+    ])
+
     {{-- Header --}}
     <header style="position: absolute; top: 0; left: 0; right: 0; z-index: 50;">
         <div style="max-width: 80rem; margin: 0 auto; padding: 0 1.5rem;">

@@ -205,6 +205,10 @@
 </head>
 <body>
 
+    @if (trim($__env->yieldContent('site_name')) === 'Ranyati Motivations')
+        @include('partials.holiday-notice')
+    @endif
+
     {{-- Header --}}
     <header class="res-header">
         <div class="res-header-inner">
