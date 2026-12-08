@@ -390,5 +390,7 @@
         </div>
     </footer>
 
+    @include('partials.whatsapp-enquire', ['topic' => 'secure firearm storage'])
+
 </body>
 </html>

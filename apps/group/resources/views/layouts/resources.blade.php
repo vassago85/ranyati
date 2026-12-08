@@ -309,6 +309,8 @@
 
     @if (trim($__env->yieldContent('site_name')) === 'Ranyati Motivations')
         @include('partials.whatsapp-enquire', ['topic' => 'firearm motivations'])
+    @elseif (trim($__env->yieldContent('site_name')) === 'Ranyati Storage')
+        @include('partials.whatsapp-enquire', ['topic' => 'secure firearm storage'])
     @endif
 
 </body>
