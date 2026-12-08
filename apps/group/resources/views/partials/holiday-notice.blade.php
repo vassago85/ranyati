@@ -7,12 +7,20 @@
     $showNotice = Carbon::now('Africa/Johannesburg')->lessThan($noticeEndsAt);
 
     $noticeKey = $noticeKey ?? 'ranyati-holiday-notice-2026';
-    $noticeMessage = $message ?? "Our office will close 18 December and reopen 4 January. You can still submit enquiries and applications — nothing will be processed or approved until we return in January.";
+    $noticeMessage = $message ?? "Our offices will close on 18 December 2026 and reopen on 4 January 2027 - Enquiries and applications may still be submitted during this period; however, no processing or approvals will take place until our return in January.";
 @endphp
 @if($showNotice)
 <style>
     :root { --holiday-notice-height: 44px; }
-    @media (max-width: 640px) { :root { --holiday-notice-height: 64px; } }
+    @media (max-width: 640px) { :root { --holiday-notice-height: 72px; } }
+
+    /* Shift the Motivations/Storage resources header and the apex SEO header
+       down so they don't sit underneath the sticky banner. Hero-section headers
+       on the landings already use the CSS variable inline via `top: var(…)`. */
+    body .res-header,
+    body .seo-header {
+        top: var(--holiday-notice-height, 0px) !important;
+    }
 </style>
 <div id="{{ $noticeKey }}" data-holiday-notice="{{ $noticeKey }}" style="position: sticky; top: 0; z-index: 100; background: linear-gradient(90deg, #a8441a 0%, #d46f16 55%, #F58220 100%); color: #fff; font-family: Inter, system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,0.28); border-bottom: 1px solid rgba(255,255,255,0.12);">
     <div style="max-width: 80rem; margin: 0 auto; padding: 10px 44px 10px 20px; display: flex; align-items: center; gap: 12px; min-height: 44px; position: relative;">
